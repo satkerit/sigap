@@ -9,46 +9,54 @@ class FinancingCasePolicy
 {
     public function viewAny(User $user): bool
     {
-        return true;
+        return $user->can('cases.view');
     }
 
     public function view(User $user, FinancingCase $case): bool
     {
+        if (! $user->can('cases.view')) {
+            return false;
+        }
+
         if ($user->hasAnyRole(User::OVERSEER_ROLES)) {
             return true;
         }
 
-        return $user->branch_id === $case->branch_id
-            || $user->id === $case->pic_legal_id;
+        return (int) $user->branch_id === (int) $case->branch_id
+            || (int) $user->id === (int) $case->pic_legal_id;
     }
 
     public function create(User $user): bool
     {
-        return $user->hasAnyRole(['Super Admin', 'Head of Legal', 'Legal Officer']);
+        return $user->can('cases.create');
     }
 
     public function update(User $user, FinancingCase $case): bool
     {
+        if (! $user->can('cases.update')) {
+            return false;
+        }
+
         if ($user->hasAnyRole(['Super Admin', 'Head of Legal'])) {
             return true;
         }
 
-        return $user->id === $case->pic_legal_id;
+        return (int) $user->id === (int) $case->pic_legal_id;
     }
 
     public function delete(User $user, FinancingCase $case): bool
     {
-        return $user->hasAnyRole(['Super Admin', 'Head of Legal']);
+        return $user->can('cases.delete') && $this->view($user, $case);
     }
 
     public function assignPic(User $user, FinancingCase $case): bool
     {
-        return $user->hasAnyRole(['Super Admin', 'Head of Legal']);
+        return $user->can('cases.assign') && $this->view($user, $case);
     }
 
     public function close(User $user, FinancingCase $case): bool
     {
-        return $user->hasAnyRole(User::OVERSEER_ROLES);
+        return $user->can('cases.close') && $this->view($user, $case);
     }
 
     /**

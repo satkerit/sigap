@@ -9,11 +9,15 @@ class ActionLogPolicy
 {
     public function viewAny(User $user): bool
     {
-        return true;
+        return $user->can('cases.view');
     }
 
     public function view(User $user, ActionLog $actionLog): bool
     {
+        if (! $user->can('cases.view')) {
+            return false;
+        }
+
         if ($user->hasAnyRole(User::OVERSEER_ROLES)) {
             return true;
         }
@@ -27,20 +31,24 @@ class ActionLogPolicy
 
     public function create(User $user): bool
     {
-        return $user->hasAnyRole(['Super Admin', 'Head of Legal', 'Legal Officer']);
+        return $user->can('strategies.manage');
     }
 
     public function update(User $user, ActionLog $actionLog): bool
     {
+        if (! $user->can('strategies.manage')) {
+            return false;
+        }
+
         if ($user->hasAnyRole(['Super Admin', 'Head of Legal'])) {
             return true;
         }
 
-        return $user->id === $actionLog->created_by;
+        return (int) $user->id === (int) $actionLog->created_by;
     }
 
     public function delete(User $user, ActionLog $actionLog): bool
     {
-        return $user->hasAnyRole(['Super Admin', 'Head of Legal']);
+        return $user->can('strategies.manage') && $user->hasAnyRole(['Super Admin', 'Head of Legal']);
     }
 }

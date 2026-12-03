@@ -9,16 +9,20 @@ class CaseSettlementPolicy
 {
     public function viewAny(User $user): bool
     {
-        return true;
+        return $user->can('cases.view');
     }
 
     public function view(User $user, CaseSettlement $settlement): bool
     {
+        if (! $user->can('cases.view')) {
+            return false;
+        }
+
         if ($user->hasAnyRole(User::OVERSEER_ROLES)) {
             return true;
         }
 
-        return $user->branch_id === $settlement->financingCase?->branch_id;
+        return (int) $user->branch_id === (int) $settlement->financingCase?->branch_id;
     }
 
     /**
@@ -26,7 +30,7 @@ class CaseSettlementPolicy
      */
     public function create(User $user): bool
     {
-        return $user->hasAnyRole(['Super Admin', 'Head of Legal', 'Legal Officer']);
+        return $user->can('settlements.create');
     }
 
     public function update(User $user, CaseSettlement $settlement): bool
@@ -44,9 +48,13 @@ class CaseSettlementPolicy
      */
     public function approve(User $user, CaseSettlement $settlement): bool
     {
+        if (! $user->can('settlements.approve')) {
+            return false;
+        }
+
         $makerId = $settlement->submitted_by ?? $settlement->financingCase?->pic_legal_id;
 
-        if ($makerId === $user->id) {
+        if ((int) $makerId === (int) $user->id) {
             return false;
         }
 

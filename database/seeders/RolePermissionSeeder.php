@@ -18,6 +18,7 @@ class RolePermissionSeeder extends Seeder
         'cases.update',
         'cases.assign',
         'cases.close',
+        'cases.delete',
         'strategies.manage',
         'settlements.create',
         'settlements.approve',
@@ -37,7 +38,7 @@ class RolePermissionSeeder extends Seeder
         $roles = [
             'Super Admin' => self::PERMISSIONS,
             'Head of Legal' => [
-                'cases.view', 'cases.create', 'cases.update', 'cases.assign', 'cases.close',
+                'cases.view', 'cases.create', 'cases.update', 'cases.assign', 'cases.close', 'cases.delete',
                 'strategies.manage', 'settlements.create', 'settlements.approve',
                 'probation.manage', 'reports.export',
             ],
@@ -49,7 +50,7 @@ class RolePermissionSeeder extends Seeder
                 'cases.view', 'reports.export',
             ],
             'Direksi' => [
-                'cases.view', 'settlements.approve', 'reports.export',
+                'cases.view', 'cases.close', 'settlements.approve', 'reports.export',
             ],
         ];
 

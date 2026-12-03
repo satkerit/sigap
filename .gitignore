@@ -22,3 +22,10 @@ yarn-error.log
 /.nova
 /.vscode
 /.zed
+
+# AI / tooling artifacts (local only)
+/.freebuff/
+/.github/
+/.screenshots/
+/.trae/
+/docs/

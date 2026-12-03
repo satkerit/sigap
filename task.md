@@ -2,7 +2,7 @@
 
 **Proyek:** Sistem Informasi Gerak Aksi Penyelesaian Pembiayaan Bermasalah (SIGAP-BPRS)
 **Referensi:** [docs/blueprint_sigap.md](docs/blueprint_sigap.md) v3.0 (Fullstack Laravel 13)
-**Stack:** Laravel 13 · Livewire 4 · Alpine.js · Tailwind 4 · Vite 6 · PostgreSQL · Redis
+**Stack:** Laravel 13 · Livewire 4 · Alpine.js · Tailwind 4 · Vite 6 · PostgreSQL
 **Status dokumen:** Task tracker — tandai `[x]` saat tugas selesai.
 
 > Dokumen ini mencatat **seluruh tugas** untuk membangun sistem dari nol hingga siap operasional.
@@ -20,7 +20,7 @@
 | Laravel Fortify | — | **1.44.0** | 2FA & Passkeys |
 | PostgreSQL | 19 | **18.2** (127.0.0.1:5432, auth `trust`) | DB `sigap_bprs`, user `postgres` |
 | MySQL | — | 8.4.3 / 9.6.0 | tidak dipakai |
-| Redis | 7.4 / Valkey 8 | tersedia via Laragon | cache/queue/session |
+| Database Driver | PostgreSQL (bawaan) | cache/queue/session tanpa layanan tambahan |
 | Node / npm | Vite 6 | v24.21.0 / 12.2.3 | OK |
 | spatie/laravel-permission | v6 | **8.5.2** | pakai terbaru |
 | spatie/laravel-activitylog | v4 | **5.1.6** | pakai terbaru |
@@ -35,11 +35,11 @@ dibutuhkan modul §5.3), data CBS memakai **seeder** (tidak ada integrasi CBS ny
 
 ## FASE 0 — Persiapan Lingkungan & Bootstrap Project
 
-- [x] **T0.1** Verifikasi env: `php -v`, `composer -V`, `node -v`, cek port 5432 & Redis.
+- [x] **T0.1** Verifikasi env: `php -v`, `composer -V`, `node -v`, cek port 5432 & koneksi database.
 - [x] **T0.2** Buat database PostgreSQL `sigap_bprs` (`createdb -h 127.0.0.1 -U postgres sigap_bprs`).
 - [x] **T0.3** Scaffold project (starter kit) di folder temp lalu pindahkan ke root, pertahankan `docs/`.
-- [x] **T0.4** Konfigurasi `.env` & `.env.example` (pgsql, redis, locale `id`).
-- [x] **T0.5** Pasang dependensi: Fortify, Spatie Permission/Activitylog, Excel, DomPDF, predis.
+- [x] **T0.4** Konfigurasi `.env` & `.env.example` (pgsql, database driver, locale `id`).
+- [x] **T0.5** Pasang dependensi: Fortify, Spatie Permission/Activitylog, Excel, DomPDF.
 - [x] **T0.6** Setup frontend: Tailwind 4, Vite 6, Alpine, ApexCharts.
 - [x] **T0.7** Publish config & migration paket.
 - [x] **T0.8** Registrasi provider di `bootstrap/providers.php` + `composer dump-autoload`.
@@ -97,7 +97,7 @@ dibutuhkan modul §5.3), data CBS memakai **seeder** (tidak ada integrasi CBS ny
 - [x] **T3.2** Middleware role/permission Spatie + registrasi di `bootstrap/app.php`.
 - [x] **T3.3** Otorisasi policies + scope query per cabang.
 - [x] **T3.4** Activity log aktif untuk audit trail OJK.
-- [x] **T3.5** Keamanan: CSRF, rate limiting login (Redis), `APP_URL` HTTPS-ready.
+- [x] **T3.5** Keamanan: CSRF, rate limiting login (cache database), `APP_URL` HTTPS-ready.
 - [x] **T3.6** Disk `private` + signed route untuk `PrivateDocumentController`.
 
 **Selesai bila:** `route:list` menampilkan `documents.show` (signed) & `settings.security`; scope cabang membatasi data. ✅ Terverifikasi 2026-12-02.
@@ -138,7 +138,7 @@ dibutuhkan modul §5.3), data CBS memakai **seeder** (tidak ada integrasi CBS ny
 - [x] **T6.1** `SendSlaReminderCommand` (reminder H-3 sidang & jatuh tempo somasi).
 - [x] **T6.2** `SyncCbsPortfolioCommand` (jalankan `SyncCbsPortfolioService`).
 - [x] **T6.3** Registrasi scheduler.
-- [x] **T6.4** Queue Redis + Notification classes + konfigurasi `Queue::route()`.
+- [x] **T6.4** Queue database + Notification classes + konfigurasi `Queue::route()`.
 - [x] **T6.5** Setup mail (Mailpit) untuk uji notifikasi.
 
 **Selesai bila:** `schedule:list` menampilkan 3 tugas; pengingat SLA terkirim ke PIC. ✅ Terverifikasi 2026-12-02 (`SlaReminderTest`).

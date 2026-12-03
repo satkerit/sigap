@@ -45,7 +45,7 @@ Platform Legal Corporate untuk BPRS dalam memonitor penyelesaian pembiayaan berm
 | **Frontend** | Livewire 4, Volt, Flux 2, Alpine.js, Tailwind CSS 4 |
 | **Build** | Vite 6 |
 | **Database** | PostgreSQL 18+ |
-| **Cache / Queue / Session** | Redis |
+| **Cache / Queue / Session** | Database (PostgreSQL) |
 | **Paket Kunci** | `spatie/laravel-permission`, `spatie/laravel-activitylog`, `maatwebsite/excel`, `barryvdh/laravel-dompdf` |
 | **Testing** | PHPUnit 11, Laravel Pint |
 
@@ -56,7 +56,7 @@ Platform Legal Corporate untuk BPRS dalam memonitor penyelesaian pembiayaan berm
 - PHP 8.2+ dengan ekstensi `pdo_pgsql`, `mbstring`, `intl`, `gd`, `zip`
 - Composer 2
 - Node.js 20+ dan npm 10+
-- PostgreSQL 18+ dan Redis
+- PostgreSQL 18+
 
 ### Instalasi Lokal
 
@@ -69,7 +69,7 @@ npm install
 copy .env.example .env          # Linux/macOS: cp .env.example .env
 php artisan key:generate
 
-# 3. Konfigurasi DB_* dan REDIS_* di .env, lalu:
+# 3. Konfigurasi DB_* di .env, lalu:
 php artisan migrate:fresh --seed
 php artisan storage:link
 
@@ -94,9 +94,9 @@ Variabel `.env` yang penting diperhatikan:
 | `APP_ENV` | `local` / `production` | `production` menonaktifkan debug. |
 | `APP_URL` | `https://sigap.example.id` | Gunakan HTTPS di produksi. |
 | `DB_CONNECTION` | `pgsql` | Database utama PostgreSQL. |
-| `SESSION_DRIVER` | `redis` | Sesi terpusat. |
-| `CACHE_STORE` | `redis` | Cache dan rate limiter. |
-| `QUEUE_CONNECTION` | `redis` | Antrean notifikasi/job. |
+| `SESSION_DRIVER` | `database` | Sesi tersimpan di PostgreSQL. |
+| `CACHE_STORE` | `database` | Cache dan rate limiter berbasis database. |
+| `QUEUE_CONNECTION` | `database` | Antrean job/notifikasi berbasis database. |
 | `MAIL_MAILER` | `log` / `smtp` | `log` untuk dev, `smtp` untuk produksi. |
 | `ACTIVITYLOG_CLEAN_AFTER_DAYS` | `1825` | Retensi audit log (hari). |
 
@@ -197,7 +197,7 @@ Supervisor worker (`/etc/supervisor/conf.d/sigap.conf`):
 ```ini
 [program:sigap-worker]
 process_name=%(program_name)s_%(process_num)02d
-command=php /var/www/sigap/artisan queue:work redis --sleep=3 --tries=3 --max-time=3600
+command=php /var/www/sigap/artisan queue:work database --sleep=3 --tries=3 --max-time=3600
 autostart=true
 autorestart=true
 stopasgroup=true
@@ -214,7 +214,7 @@ sudo supervisorctl reread && sudo supervisorctl update
 php artisan queue:restart       # setelah deploy kode baru
 ```
 
-**Windows (Laragon/internal):** gunakan Task Scheduler untuk `schedule:run` tiap 1 menit, dan NSSM untuk worker: `nssm install sigap-worker "php" "artisan queue:work redis"`.
+**Windows (Laragon/internal):** gunakan Task Scheduler untuk `schedule:run` tiap 1 menit, dan NSSM untuk worker: `nssm install sigap-worker "php" "artisan queue:work database --sleep=3 --tries=3 --max-time=3600"`.
 
 </details>
 

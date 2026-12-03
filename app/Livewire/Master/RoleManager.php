@@ -26,7 +26,7 @@ class RoleManager extends Component
     }
 
     /**
-     * Role bawaan sistem yang tidak boleh diubah namanya maupun dihapus.
+     * Role bawaan sistem: tidak boleh dihapus atau diganti namanya, tetapi izinnya dapat diubah oleh Super Admin.
      */
     private const SYSTEM_ROLES = ['Super Admin'];
 
@@ -87,12 +87,6 @@ class RoleManager extends Component
     {
         $role = Role::query()->findOrFail($id);
 
-        if (in_array($role->name, self::SYSTEM_ROLES, true)) {
-            session()->flash('error', 'Role sistem tidak dapat diubah.');
-
-            return;
-        }
-
         $this->resetValidation();
         $this->editingId = $role->id;
         $this->name = $role->name;
@@ -102,23 +96,39 @@ class RoleManager extends Component
 
     public function save(): void
     {
-        $validated = $this->validate([
-            'name' => [
-                'required', 'string', 'max:125',
-                Rule::unique('roles', 'name')->ignore($this->editingId),
-                Rule::notIn(self::SYSTEM_ROLES),
-            ],
-            'permissions' => ['array'],
-            'permissions.*' => ['string', 'exists:permissions,name'],
-        ]);
-
         $role = $this->editingId !== null
             ? Role::query()->findOrFail($this->editingId)
             : new Role(['guard_name' => 'web']);
 
+        $isSystemRole = $this->editingId !== null && in_array($role->name, self::SYSTEM_ROLES, true);
+
+        $nameRules = [
+            'required', 'string', 'max:125',
+            Rule::unique('roles', 'name')->ignore($this->editingId),
+        ];
+
+        if ($isSystemRole) {
+            $nameRules[] = Rule::in([$role->name]);
+        } else {
+            $nameRules[] = Rule::notIn(self::SYSTEM_ROLES);
+        }
+
+        $validated = $this->validate([
+            'name' => $nameRules,
+            'permissions' => ['array'],
+            'permissions.*' => ['string', 'exists:permissions,name'],
+        ]);
+
+        $permissions = $validated['permissions'] ?? [];
+
+        // Cegah Super Admin mengunci diri sendiri dari halaman master.
+        if ($isSystemRole && $role->name === 'Super Admin' && ! in_array('master.manage', $permissions, true)) {
+            $permissions[] = 'master.manage';
+        }
+
         $role->name = $validated['name'];
         $role->save();
-        $role->syncPermissions($validated['permissions'] ?? []);
+        $role->syncPermissions($permissions);
 
         app(PermissionRegistrar::class)->forgetCachedPermissions();
 
@@ -160,7 +170,6 @@ class RoleManager extends Component
     public function toggleSelectPage(): void
     {
         $pageIds = Role::query()
-            ->whereNotIn('name', self::SYSTEM_ROLES)
             ->pluck('id')
             ->all();
 
@@ -206,13 +215,20 @@ class RoleManager extends Component
 
         $roles = Role::query()
             ->whereIn('id', $this->selectedIds)
-            ->whereNotIn('name', self::SYSTEM_ROLES)
             ->get();
 
+        $permissions = $validated['batch_permissions'] ?? [];
         $updated = 0;
 
         foreach ($roles as $role) {
-            $role->syncPermissions($validated['batch_permissions'] ?? []);
+            $rolePermissions = $permissions;
+
+            // Cegah Super Admin mengunci diri sendiri dari halaman master.
+            if ($role->name === 'Super Admin' && ! in_array('master.manage', $rolePermissions, true)) {
+                $rolePermissions[] = 'master.manage';
+            }
+
+            $role->syncPermissions($rolePermissions);
             $updated++;
         }
 

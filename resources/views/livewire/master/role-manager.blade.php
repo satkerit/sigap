@@ -31,7 +31,7 @@
             <flux:table.columns>
                 <flux:table.column class="w-8">
                     <button type="button" class="flex items-center" wire:click="toggleSelectPage"
-                        title="Pilih / kosongkan semua role non-sistem" aria-label="Pilih semua role non-sistem">
+                        title="Pilih / kosongkan semua role" aria-label="Pilih semua role">
                         <flux:icon name="check-circle" variant="micro" class="text-neutral-400" />
                     </button>
                 </flux:table.column>
@@ -44,9 +44,7 @@
                 @forelse ($roles as $role)
                     <flux:table.row :key="$role->id">
                         <flux:table.cell>
-                            @if (! in_array($role->name, $systemRoles, true))
-                                <flux:checkbox wire:model.live="selectedIds" value="{{ $role->id }}" aria-label="Pilih role {{ $role->name }}" />
-                            @endif
+                            <flux:checkbox wire:model.live="selectedIds" value="{{ $role->id }}" aria-label="Pilih role {{ $role->name }}" />
                         </flux:table.cell>
                         <flux:table.cell class="font-medium">
                             {{ $role->name }}
@@ -57,18 +55,16 @@
                         <flux:table.cell>{{ $role->permissions_count }} izin</flux:table.cell>
                         <flux:table.cell>{{ $role->users_count }} pengguna</flux:table.cell>
                         <flux:table.cell>
-                            @if (! in_array($role->name, $systemRoles, true))
-                                <div class="flex gap-2">
-                                    <flux:button size="sm" variant="subtle" icon="pencil" wire:click="edit({{ $role->id }})"><span class="hidden sm:inline">Ubah</span></flux:button>
+                            <div class="flex gap-2">
+                                <flux:button size="sm" variant="subtle" icon="pencil" wire:click="edit({{ $role->id }})"><span class="hidden sm:inline">Ubah</span></flux:button>
+                                @if (! in_array($role->name, $systemRoles, true))
                                     <flux:button size="sm" variant="danger" icon="trash"
                                         wire:click="delete({{ $role->id }})"
                                         wire:loading.attr="disabled"
                                         wire:target="delete"
                                         wire:confirm="Hapus role {{ $role->name }}?"><span class="hidden sm:inline">Hapus</span></flux:button>
-                                </div>
-                            @else
-                                <span class="text-xs text-neutral-600 dark:text-neutral-400">Terkunci</span>
-                            @endif
+                                @endif
+                            </div>
                         </flux:table.cell>
                     </flux:table.row>
                 @empty
@@ -89,9 +85,17 @@
                 <flux:subheading>Pilih hak akses yang diberikan kepada role ini.</flux:subheading>
             </div>
 
+            @php
+                $editingRole = $editingId ? $roles->firstWhere('id', $editingId) : null;
+                $isSystem = $editingRole && in_array($editingRole->name, $systemRoles, true);
+            @endphp
+
             <flux:field>
                 <flux:label>Nama Role</flux:label>
-                <flux:input wire:model="name" placeholder="Contoh: Legal Officer" />
+                <flux:input wire:model="name" placeholder="Contoh: Legal Officer" :disabled="$isSystem" />
+                @if ($isSystem)
+                    <flux:description>Nama role sistem tidak dapat diubah.</flux:description>
+                @endif
                 <flux:error name="name" />
             </flux:field>
 

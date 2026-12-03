@@ -1,94 +1,130 @@
+<div align="center">
+
 # SIGAP-BPRS
 
-Sistem Informasi Gerak Aksi Penyelesaian Pembiayaan Bermasalah (SIGAP-BPRS) —
-platform Legal Corporate BPRS untuk memonitoring gerak aksi penyelesaian
-pembiayaan bermasalah, persetujuan *cut-loss*, pemantauan probation, dan
-penilaian KPI. Referensi lengkap ada di [docs/blueprint_sigap.md](docs/blueprint_sigap.md).
+**Sistem Informasi Gerak Aksi Penyelesaian Pembiayaan Bermasalah**
 
-## Stack
+Platform Legal Corporate untuk BPRS dalam memonitor penyelesaian pembiayaan bermasalah, persetujuan *cut-loss*, pemantauan probation, dan evaluasi kinerja penagihan.
 
-| Komponen | Versi |
+[![Laravel](https://img.shields.io/badge/Laravel-13-FF2D20?logo=laravel&logoColor=white)](https://laravel.com)
+[![PHP](https://img.shields.io/badge/PHP-8.2%2B-777BB4?logo=php&logoColor=white)](https://www.php.net/)
+[![Livewire](https://img.shields.io/badge/Livewire-4-FB70A9?logo=livewire&logoColor=white)](https://livewire.laravel.com)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-18%2B-4169E1?logo=postgresql&logoColor=white)](https://www.postgresql.org)
+[![License](https://img.shields.io/badge/License-Internal-64748B)](#lisensi)
+
+</div>
+
+---
+
+## Tentang Proyek
+
+**SIGAP-BPRS** membantu tim Legal, Pincab, dan Direksi/Komite mengelola siklus hidup penyelesaian pembiayaan bermasalah secara terstruktur — dari pemantauan kasus, strategi penyelesaian, approval settlement, hingga pelaporan dan audit trail.
+
+> Referensi fungsional lengkap: [`docs/blueprint_sigap.md`](docs/blueprint_sigap.md)
+
+## Fitur Utama
+
+| Modul | Deskripsi |
 | :--- | :--- |
-| PHP | 8.4+ |
-| Laravel | 13.x |
-| Livewire + Volt + Flux | 4.x / 1.x / 2.x |
-| Tailwind CSS + Vite + Alpine.js | 4.x / 6.x / 3.x |
-| PostgreSQL | 18+ |
-| Redis | 7.x (cache, session, queue) |
-| Laravel Fortify | 2FA & Passkeys |
+| **Dashboard** | Ringkasan operasional dan metrik kunci penanganan kasus. |
+| **Manajemen Kasus** | Daftar kasus, workspace detail kasus, timeline aksi, dan dokumen pendukung. |
+| **Settlement & Approval** | Pengajuan penyelesaian/cut-loss dengan alur persetujuan bertingkat. |
+| **Probation Monitor** | Pemantauan kepatuhan pembayaran pasca-restrukturisasi/settlement. |
+| **Laporan & Ekspor** | Ekspor Excel kasus & performa legal, PDF settlement, dan berita acara. |
+| **Master Data** | Manajemen cabang, pengguna, role/permission, dan pengaturan sistem. |
+| **Sinkronisasi CBS** | Command `cbs:sync` untuk menarik portofolio dari Core Banking System. |
+| **SLA & Notifikasi** | Pengingat otomatis H-3 sidang/jatuh tempo somasi via `sla:remind`. |
+| **Audit & Keamanan** | Activity log, RBAC (Spatie Permission), Fortify 2FA/Passkeys, dokumen privat. |
 
-## Prasyarat
+## Tech Stack
 
-- PHP 8.4 dengan ekstensi `pdo_pgsql`, `mbstring`, `intl`, `gd`, `zip`.
-- Composer 2, Node.js 20+ / npm 10+.
-- PostgreSQL 18+ dan Redis yang berjalan.
-- Windows (Laragon) maupun Linux (Nginx + PHP-FPM) didukung.
+| Layer | Teknologi |
+| :--- | :--- |
+| **Backend** | PHP 8.2+, Laravel 13, Fortify |
+| **Frontend** | Livewire 4, Volt, Flux 2, Alpine.js, Tailwind CSS 4 |
+| **Build** | Vite 6 |
+| **Database** | PostgreSQL 18+ |
+| **Cache / Queue / Session** | Redis |
+| **Paket Kunci** | `spatie/laravel-permission`, `spatie/laravel-activitylog`, `maatwebsite/excel`, `barryvdh/laravel-dompdf` |
+| **Testing** | PHPUnit 11, Laravel Pint |
 
-## Instalasi (lokal)
+## Mulai Cepat
+
+### Prasyarat
+
+- PHP 8.2+ dengan ekstensi `pdo_pgsql`, `mbstring`, `intl`, `gd`, `zip`
+- Composer 2
+- Node.js 20+ dan npm 10+
+- PostgreSQL 18+ dan Redis
+
+### Instalasi Lokal
 
 ```bash
+# 1. Install dependency
 composer install
+npm install
+
+# 2. Siapkan environment
 copy .env.example .env          # Linux/macOS: cp .env.example .env
 php artisan key:generate
-```
 
-Siapkan database kosong `sigap_bprs`, lalu sesuaikan `DB_*` dan `REDIS_*` pada
-`.env`. Setelah itu:
-
-```bash
+# 3. Konfigurasi DB_* dan REDIS_* di .env, lalu:
 php artisan migrate:fresh --seed
 php artisan storage:link
-npm install
-npm run build                   # atau `npm run dev` saat pengembangan
+
+# 4. Jalankan aplikasi
+npm run dev                     # Vite HMR
+php artisan serve               # http://127.0.0.1:8000
 ```
 
-## Konfigurasi `.env` penting
+Untuk lingkungan pengembangan yang aktif, jalankan juga scheduler dan queue worker:
 
-| Variabel | Nilai | Keterangan |
+```bash
+php artisan schedule:work
+php artisan queue:work
+```
+
+## Konfigurasi Environment
+
+Variabel `.env` yang penting diperhatikan:
+
+| Variabel | Contoh | Keterangan |
 | :--- | :--- | :--- |
-| `APP_ENV` | `local` / `production` | `production` mematikan debug. |
-| `APP_URL` | `https://sigap.example.id` | Wajib HTTPS di produksi. |
-| `DB_CONNECTION` | `pgsql` | PostgreSQL. |
+| `APP_ENV` | `local` / `production` | `production` menonaktifkan debug. |
+| `APP_URL` | `https://sigap.example.id` | Gunakan HTTPS di produksi. |
+| `DB_CONNECTION` | `pgsql` | Database utama PostgreSQL. |
 | `SESSION_DRIVER` | `redis` | Sesi terpusat. |
-| `CACHE_STORE` | `redis` | Cache & rate limiter login. |
-| `QUEUE_CONNECTION` | `redis` | Antrean notifikasi. |
-| `MAIL_MAILER` | `log` (dev) / `smtp` (prod) | Mailpit `127.0.0.1:1025` untuk uji. |
+| `CACHE_STORE` | `redis` | Cache dan rate limiter. |
+| `QUEUE_CONNECTION` | `redis` | Antrean notifikasi/job. |
+| `MAIL_MAILER` | `log` / `smtp` | `log` untuk dev, `smtp` untuk produksi. |
 | `ACTIVITYLOG_CLEAN_AFTER_DAYS` | `1825` | Retensi audit log (hari). |
 
-## Akun default (hasil seeder)
+## Akun Default (Seeder)
 
-Semua akun memakai kata sandi awal `password` — **wajib diganti** setelah login
-pertama.
+> Semua akun menggunakan password awal `password` — **wajib diganti** setelah login pertama.
 
-| Peran | Email | Cabang |
+| Peran | Email | Cakupan |
 | :--- | :--- | :--- |
-| Super Admin | `superadmin@sigap.test` | Semua |
-| Head of Legal | `headlegal@sigap.test` | Semua |
+| Super Admin | `superadmin@sigap.test` | Semua cabang |
+| Head of Legal | `headlegal@sigap.test` | Semua cabang |
 | Legal Officer | `legal.jkt@sigap.test` | KC-JKT |
 | Legal Officer | `legal.bdg@sigap.test` | KC-BDG |
 | Pincab | `pincab.jkt@sigap.test` | KC-JKT |
-| Direksi / Komite | `direksi@sigap.test` | Semua |
+| Direksi / Komite | `direksi@sigap.test` | Semua cabang |
 
-## Menjalankan aplikasi (pengembangan)
+## Deployment Produksi
 
-```bash
-php artisan serve               # atau buka http://sigap.test via Laragon
-npm run dev                     # aset HMR
-php artisan schedule:work       # scheduler (pengganti cron di lokal)
-php artisan queue:work          # worker antrean notifikasi
-```
-
-## Deployment produksi
-
-### 1. Konfigurasi & aset (T8.1)
+<details>
+<summary><strong>Build & Optimasi</strong></summary>
 
 ```bash
 composer install --no-dev --optimize-autoloader
-php artisan key:generate        # hanya saat instalasi pertama
+php artisan key:generate        # hanya instalasi pertama
 php artisan migrate --force
 php artisan storage:link
 npm ci && npm run build
-php artisan optimize            # cache config, route, view, event
+php artisan optimize
 ```
 
 Hak akses direktori tulis (Linux):
@@ -98,7 +134,14 @@ chown -R www-data:www-data storage bootstrap/cache
 chmod -R 775 storage bootstrap/cache
 ```
 
-Contoh virtual host Nginx:
+> Jalankan `php artisan optimize:clear` setiap menarik rilis baru yang mengubah konfigurasi/route/view.
+
+</details>
+
+<details>
+<summary><strong>Nginx / FrankenPHP</strong></summary>
+
+Contoh Nginx:
 
 ```nginx
 server {
@@ -124,34 +167,32 @@ server {
 }
 ```
 
-Alternatif FrankenPHP (tanpa PHP-FPM):
+Alternatif FrankenPHP:
 
 ```bash
 frankenphp php-server --root public --threads 4
-# atau lewat Caddyfile: frankenphp run
 ```
 
-Aset ter-hash di `public/build` di-cache lama oleh web server; jalankan
-`php artisan optimize:clear` setiap kali menarik rilis baru yang menyentuh
-konfigurasi/route/view.
+</details>
 
-### 2. Cron & worker antrean (T8.2)
+<details>
+<summary><strong>Scheduler, Queue, & Worker</strong></summary>
 
-Cron memicu scheduler tiap menit (satu baris saja):
+Cron (1 baris):
 
 ```cron
 * * * * * cd /var/www/sigap && php artisan schedule:run >> /dev/null 2>&1
 ```
 
-Tugas terjadwal yang aktif:
+Tugas terjadwal:
 
 | Jadwal | Perintah | Fungsi |
 | :--- | :--- | :--- |
-| 01:00 harian | `cbs:sync` | Sinkronisasi portofolio dari CBS. |
+| 01:00 harian | `cbs:sync` | Sinkronisasi portofolio CBS. |
 | 07:00 harian | `sla:remind` | Pengingat H-3 sidang & jatuh tempo somasi. |
 | 02:00 tgl 1 | `activitylog:clean --force` | Retensi audit log. |
 
-Worker antrean dengan Supervisor (`/etc/supervisor/conf.d/sigap.conf`):
+Supervisor worker (`/etc/supervisor/conf.d/sigap.conf`):
 
 ```ini
 [program:sigap-worker]
@@ -170,17 +211,17 @@ stopwaitsecs=3600
 
 ```bash
 sudo supervisorctl reread && sudo supervisorctl update
+php artisan queue:restart       # setelah deploy kode baru
 ```
 
-Setelah deploy kode baru, muat ulang worker: `php artisan queue:restart`.
+**Windows (Laragon/internal):** gunakan Task Scheduler untuk `schedule:run` tiap 1 menit, dan NSSM untuk worker: `nssm install sigap-worker "php" "artisan queue:work redis"`.
 
-**Windows (Laragon produksi/internal):** jalankan scheduler via Task Scheduler
-(`php artisan schedule:run`, pemicu tiap 1 menit) dan worker via NSSM
-(`nssm install sigap-worker "php" "artisan queue:work redis"`).
+</details>
 
-### 3. Backup & retensi (T8.3)
+<details>
+<summary><strong>Backup & Retensi</strong></summary>
 
-Backup database (format custom, siap `pg_restore`):
+Backup database:
 
 ```bash
 pg_dump -h 127.0.0.1 -U postgres -Fc sigap_bprs \
@@ -191,32 +232,27 @@ Restore:
 
 ```bash
 pg_restore -h 127.0.0.1 -U postgres -d sigap_bprs --clean --if-exists \
-  /backup/sigap_bprs_2026-12-02_0100.dump
+  /backup/sigap_bprs_YYYY-MM-DD_HHMM.dump
 ```
 
-- Jadwalkan `pg_dump` harian (retensi dump ±30 hari) dan simpan salinan di luar
-  server (object storage/NAS), bukan hanya di mesin aplikasi.
-- Ikut sertakan dokumen legal di `storage/app/private` dalam strategi backup
-  (mis. `rsync` harian) karena tidak tersimpan di database.
-- Retensi audit log diatur `ACTIVITYLOG_CLEAN_AFTER_DAYS` (default 1825 hari);
-  pembersihan otomatis dijalankan oleh tugas terjadwal `activitylog:clean`.
+- Simpan dump harian (retensi ±30 hari) dan salinan off-site (object storage/NAS).
+- Sertakan `storage/app/private` dalam backup karena dokumen legal tidak berada di database.
+- Retensi audit log dikontrol `ACTIVITYLOG_CLEAN_AFTER_DAYS` (default 1825 hari).
+- Lakukan uji restore minimal sekali per kuartal.
 
-Uji pulih (restore) minimal sekali per kuartal untuk memastikan backup valid.
+</details>
 
-## Pengujian & kualitas
+## Pengujian & Kualitas Kode
 
 ```bash
-php artisan optimize:clear       # WAJIB: cache config menimpa env phpunit.xml
-php vendor/bin/pint --test       # cek gaya kode (Laravel Pint)
-php vendor/bin/phpunit           # seluruh test (feature + unit)
+php artisan optimize:clear       # wajib sebelum test jika ada config cache
+php vendor/bin/pint --test       # gaya kode Laravel Pint
+php vendor/bin/phpunit           # seluruh test
 ```
 
-Test memakai koneksi SQLite in-memory (lihat `phpunit.xml`), terpisah dari data
-pengembangan/produksi. Selalu jalankan `php artisan optimize:clear` lebih dulu —
-bila cache konfigurasi produksi masih aktif, nilai `phpunit.xml` (SQLite,
-queue `sync`) akan tertimpa konfigurasi produksi dan test bisa gagal.
+> Test berjalan di SQLite in-memory (lihat `phpunit.xml`), terisolasi dari data dev/produksi. Jalankan `optimize:clear` sebelum test agar cache konfigurasi produksi tidak menimpa environment testing.
 
-## Perintah artisan rujukan cepat
+## Perintah Artisan Berguna
 
 | Perintah | Fungsi |
 | :--- | :--- |
@@ -224,5 +260,18 @@ queue `sync`) akan tertimpa konfigurasi produksi dan test bisa gagal.
 | `php artisan cbs:sync` | Sinkronisasi portofolio CBS manual. |
 | `php artisan sla:remind --days=3` | Kirim pengingat SLA manual. |
 | `php artisan activitylog:clean --force` | Bersihkan audit log lama. |
-| `php artisan optimize` / `optimize:clear` | Pasang / bersihkan cache produksi. |
+| `php artisan optimize` / `optimize:clear` | Pasang / bersihkan cache. |
 | `php artisan queue:restart` | Muat ulang worker setelah deploy. |
+
+## Struktur Dokumentasi
+
+| Dokumen | Isi |
+| :--- | :--- |
+| [`docs/blueprint_sigap.md`](docs/blueprint_sigap.md) | Blueprint produk, proses bisnis, ERD, dan arsitektur. |
+| [`docs/DESIGN.md`](docs/DESIGN.md) | Catatan desain sistem/UI. |
+| [`docs/audit_sigap_2026-12-02.md`](docs/audit_sigap_2026-12-02.md) | Audit aplikasi. |
+| [`docs/audit_ui_antislop_2026-12-03.md`](docs/audit_ui_antislop_2026-12-03.md) | Audit UI anti-slop. |
+
+## Lisensi
+
+Proyek ini bersifat **internal** untuk kebutuhan operasional BPRS. Penggunaan dan distribusi mengikuti kebijakan organisasi pemilik repositori.

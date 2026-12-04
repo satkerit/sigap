@@ -10,7 +10,7 @@
                     Ubah {{ count($selectedIds) }} terpilih
                 </flux:button>
                 <flux:button variant="danger" icon="trash" wire:click="deleteSelected"
-                    wire:confirm="Hapus {{ count($selectedIds) }} cabang terpilih?">
+                    data-confirm="Hapus {{ count($selectedIds) }} cabang terpilih?">
                     Hapus terpilih
                 </flux:button>
             @endif
@@ -58,7 +58,7 @@
                                     wire:click="delete({{ $branch->id }})"
                                     wire:loading.attr="disabled"
                                     wire:target="delete"
-                                    wire:confirm="Hapus cabang {{ $branch->name }}?"><span class="hidden sm:inline">Hapus</span></flux:button>
+                                    data-confirm="Hapus cabang {{ $branch->name }}?"><span class="hidden sm:inline">Hapus</span></flux:button>
                             </div>
                         </flux:table.cell>
                     </flux:table.row>

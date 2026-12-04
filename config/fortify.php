@@ -164,7 +164,11 @@ return [
 
     'features' => [
         Features::resetPasswords(),
-        Features::emailVerification(),
+        // Rute verifikasi email didaftarkan sendiri oleh aplikasi
+        // (routes/auth.php: verification.notice & verification.verify) agar
+        // redirect tetap ke dashboard?verified=1. Menyalakan fitur ini membuat
+        // Fortify mendaftarkan verification.verify kedua kalinya sehingga
+        // `php artisan optimize` (route:cache) gagal karena nama rute duplikat.
         Features::updateProfileInformation(),
         Features::updatePasswords(),
         Features::twoFactorAuthentication([

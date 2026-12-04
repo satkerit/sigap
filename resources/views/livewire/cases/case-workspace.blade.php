@@ -45,7 +45,7 @@
             @endif
             @if ($canDelete)
                 <flux:button variant="ghost" icon="trash" wire:click="deleteCase"
-                    wire:confirm="Hapus kasus {{ $financingCase->account_number }} ({{ $financingCase->debtor_name }})? Tindakan ini tidak dapat dibatalkan.">
+                    data-confirm="Hapus kasus {{ $financingCase->account_number }} ({{ $financingCase->debtor_name }})? Tindakan ini tidak dapat dibatalkan.">
                     Hapus Kasus
                 </flux:button>
             @endif
@@ -153,7 +153,7 @@
                                     @if ($canUpdate && $financingCase->status !== CaseStatusEnum::CLOSED)
                                         <flux:button size="xs" variant="subtle" icon="pencil-square" wire:click="openPaymentModal({{ $payment->id }})" aria-label="Ubah pembayaran" />
                                         <flux:button size="xs" variant="subtle" icon="trash" wire:click="deletePayment({{ $payment->id }})"
-                                            wire:confirm="Hapus pembayaran {{ $rupiah($payment->principal_amount + $payment->margin_amount) }} tanggal {{ $payment->payment_date->translatedFormat('d M Y') }}? Outstanding akan dikembalikan." aria-label="Hapus pembayaran" />
+                                            data-confirm="Hapus pembayaran {{ $rupiah($payment->principal_amount + $payment->margin_amount) }} tanggal {{ $payment->payment_date->translatedFormat('d M Y') }}? Outstanding akan dikembalikan." aria-label="Hapus pembayaran" />
                                     @endif
                                 </div>
                             </div>
@@ -192,7 +192,7 @@
                                 @if ($canUpdate)
                                     <flux:button size="xs" variant="subtle" icon="pencil-square" wire:click="openCollateralModal({{ $collateral->id }})" aria-label="Ubah agunan" />
                                     <flux:button size="xs" variant="subtle" icon="trash" wire:click="deleteCollateral({{ $collateral->id }})"
-                                        wire:confirm="Hapus agunan {{ $collateral->type }}?" aria-label="Hapus agunan" />
+                                        data-confirm="Hapus agunan {{ $collateral->type }}?" aria-label="Hapus agunan" />
                                 @endif
                             </div>
                         </div>
@@ -221,7 +221,7 @@
                                     @endif
                                     @if ($canUpdate)
                                         <flux:button size="xs" variant="subtle" icon="trash" wire:click="deleteStrategy({{ $strategy->id }})"
-                                            wire:confirm="Hapus jalur {{ $strategy->method->label() }}?" aria-label="Hapus jalur" />
+                                            data-confirm="Hapus jalur {{ $strategy->method->label() }}?" aria-label="Hapus jalur" />
                                     @endif
                                 </div>
                             </div>
@@ -277,7 +277,7 @@
                                 @endcan
                                 @can('delete', $item)
                                     <flux:button size="xs" variant="subtle" icon="trash" wire:click="deleteAction({{ $item->id }})"
-                                        wire:confirm="Hapus tahapan {{ $item->stage_title }}?" aria-label="Hapus tahapan" />
+                                        data-confirm="Hapus tahapan {{ $item->stage_title }}?" aria-label="Hapus tahapan" />
                                 @endcan
                             </div>
                         </div>

@@ -74,7 +74,7 @@
                 <flux:button variant="filled" icon="check-badge" class="w-full"
                     :disabled="! $eligible"
                     wire:click="close({{ $case->id }})"
-                    wire:confirm="Tutup kasus sebagai Kembali Lancar?">
+                    data-confirm="Tutup kasus sebagai Kembali Lancar?">
                     Tutup sebagai Kembali Lancar
                 </flux:button>
                 @unless ($eligible)

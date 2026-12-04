@@ -5,6 +5,78 @@ window.axios.defaults.headers.common['X-Requested-With'] = 'XMLHttpRequest';
 
 /*
 |--------------------------------------------------------------------------
+| SweetAlert2 (CDN, externalized)
+|--------------------------------------------------------------------------
+| Dialog konfirmasi yang menarik untuk aksi destroy/cancel. Menangani
+| `data-confirm` pada elemen. Library dimuat dari jsdelivr CDN, bukan
+| dibundel di dalam app.js (mirip ApexCharts) agar ukuran bundle tetap kecil.
+*/
+window.addEventListener('load', () => {
+    if (document.querySelector('script[data-swal2-src]')) {
+        return;
+    }
+
+    const swalScript = document.createElement('script');
+    swalScript.src = 'https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.js';
+    swalScript.setAttribute('data-swal2-src', '');
+    swalScript.async = true;
+    document.head.appendChild(swalScript);
+});
+
+/*
+|--------------------------------------------------------------------------
+| Handler konfirmasi data-confirm
+|--------------------------------------------------------------------------
+| Mendeteksi klik elemen dengan atribut data-confirm dan menampilkan
+| SweetAlert2 sebelum aksi dieksekusi. Listener ini dijalankan di
+| fase capture agar menangkap elemen sebelum listener Livewire.
+*/
+document.addEventListener('click', function (e) {
+    const target = e.target.closest('[data-confirm]');
+
+    if (!target) {
+        return;
+    }
+
+    e.stopPropagation();
+    e.preventDefault();
+
+    const message = target.getAttribute('data-confirm');
+
+    const runAction = () => {
+        if (target.getAttribute('wire:click')) {
+            target.click();
+        } else if (target.closest('form')) {
+            target.closest('form').submit();
+        } else {
+            window.location.href = target.href || '#';
+        }
+    };
+
+    if (!window.Swal || !window.Swal.fire) {
+        if (confirm(message)) {
+            runAction();
+        }
+        return;
+    }
+
+    Swal.fire({
+        title: 'Konfirmasi',
+        text: message,
+        icon: 'warning',
+        confirmButtonColor: '#dc3545',
+        confirmButtonText: 'Ya, Hapus',
+        cancelButtonText: 'Batal',
+        showCancelButton: true,
+    }).then((result) => {
+        if (result.isConfirmed) {
+            runAction();
+        }
+    });
+}, true);
+
+/*
+|--------------------------------------------------------------------------
 | ApexCharts (externalize)
 |--------------------------------------------------------------------------
 | ApexCharts ±575 kB dimuat dari CDN, bukan dibundel. Versi dikunci di sini

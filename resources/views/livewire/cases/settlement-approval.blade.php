@@ -49,7 +49,7 @@
                                         wire:click="approve({{ $item->id }})"
                                         wire:loading.attr="disabled"
                                         wire:target="approve"
-                                        wire:confirm="Setujui pengajuan ini dan tutup kasus?">
+                                        data-confirm="Setujui pengajuan ini dan tutup kasus?">
                                         <span class="hidden sm:inline">Setujui</span>
                                     </flux:button>
                                     <flux:button size="sm" variant="danger" icon="x-mark"

@@ -8,6 +8,10 @@
 <link rel="preconnect" href="https://fonts.bunny.net">
 <link href="https://fonts.bunny.net/css?family=instrument-sans:400,500,600" rel="stylesheet" />
 
+{{-- SweetAlert2 dimuat dari CDN hanya saat halaman menampilkan konfirmasi. --}}
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+<script data-swal2-src src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.js" defer></script>
+
 {{-- ApexCharts dimuat dari CDN hanya saat halaman menampilkan grafik. --}}
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
 

@@ -23,7 +23,7 @@
                     Ubah {{ count($selectedIds) }} terpilih
                 </flux:button>
                 <flux:button variant="danger" icon="trash" wire:click="deleteSelected"
-                    wire:confirm="Hapus {{ count($selectedIds) }} kasus terpilih? Tindakan ini tidak dapat dibatalkan.">
+                    data-confirm="Hapus {{ count($selectedIds) }} kasus terpilih? Tindakan ini tidak dapat dibatalkan.">
                     Hapus terpilih
                 </flux:button>
             @endif
@@ -156,7 +156,7 @@
                                 @endif
                                 @if ($canDeleteAny)
                                     <flux:button size="sm" variant="subtle" icon="trash" wire:click="delete({{ $case->id }})"
-                                        wire:confirm="Hapus kasus {{ $case->account_number }} ({{ $case->debtor_name }})? Tindakan ini tidak dapat dibatalkan."
+                                        data-confirm="Hapus kasus {{ $case->account_number }} ({{ $case->debtor_name }})? Tindakan ini tidak dapat dibatalkan."
                                         aria-label="Hapus kasus" />
                                 @endif
                             </div>

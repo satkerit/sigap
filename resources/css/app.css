@@ -82,98 +82,148 @@ select:focus[data-flux-control] {
    SweetAlert2 design
    Dialog konfirmasi disesuaikan dengan identitas tema Flux
    (zinc palette, radius, dukungan dark mode).
+
+   Posisi TIDAK diatur di sini: .swal2-container dari SweetAlert2 sudah
+   `position: fixed` + flex center sehingga popup selalu tepat di tengah
+   layar. Meng-override posisi popup akan merusak pemusatan tersebut.
 ------------------------------------------------------------------- */
+
+/* Backdrop gelap + blur halus */
+.swal2-container.swal2-backdrop-show,
+.swal2-container.swal2-noanimation {
+    background: rgb(0 0 0 / 0.45);
+    backdrop-filter: blur(2px);
+}
+
 @layer components {
 
-    .swal2-popup {
+    .swal-sigap {
         border-radius: 0.75rem;
         border: 1px solid var(--color-neutral-200, #e5e7eb);
         background: #fff;
-        box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
-        padding: 1.5rem;
+        box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.25);
+        padding: 1.75rem 1.5rem 1.5rem;
         font-family: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
-        width: 24rem;
-        /* Tengah layar, independen dari container SweetAlert2 */
-        position: fixed;
-        top: 50%;
-        left: 50%;
-        transform: translate(-50%, -50%);
-        z-index: 9999;
+        width: 25rem;
+        max-width: calc(100vw - 2rem);
+        /* Garis aksen tipis di atas kartu */
+        border-top: 3px solid var(--color-danger, #dc3545);
     }
 
-    .dark .swal2-popup {
+    .dark .swal-sigap {
         background: var(--color-zinc-900, #171717);
         border-color: var(--color-zinc-700, #404040);
+        border-top-color: var(--color-danger, #dc3545);
     }
 
-    .swal2-title {
+    .swal-sigap__title {
         color: var(--color-zinc-900, #171717);
         font-weight: 600;
         margin: 0 0 0.5rem;
         font-size: 1.125rem;
+        line-height: 1.4;
     }
 
-    .dark .swal2-title {
+    .dark .swal-sigap__title {
         color: var(--color-white, #fff);
     }
 
-    .swal2-text {
+    .swal-sigap__text {
         color: var(--color-neutral-600, #525252);
         font-size: 0.875rem;
         margin: 0;
-        line-height: 1.5;
+        line-height: 1.6;
     }
 
-    .dark .swal2-text {
+    .dark .swal-sigap__text {
         color: var(--color-neutral-400, #a3a3a3);
     }
 
-    .swal2-timer-line,
-    .swal2-timer-bar {
-        display: none;
+    .swal-sigap__actions {
+        margin-top: 1.5rem;
+        gap: 0.5rem;
     }
 
-    .swal2-styled-error {
-        border: none;
-        background: transparent;
-        box-shadow: none;
-        padding: 0;
-    }
-
-    .swal2-styled-warning {
-        border: none;
-        background: transparent;
-        box-shadow: none;
-        padding: 0;
-    }
-
-    .swal2-confirm,
-    .swal2-cancel {
+    .swal-sigap__confirm,
+    .swal-sigap__cancel {
         border-radius: 0.5rem;
         font-weight: 500;
         font-size: 0.875rem;
-        padding: 0.5rem 1rem;
+        padding: 0.55rem 1.1rem;
         box-shadow: none;
+        transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
     }
 
-    .swal2-confirm {
+    .swal-sigap__confirm {
         background: var(--color-danger, #dc3545);
         border: none;
         color: #fff;
     }
 
-    .swal2-cancel {
+    .swal-sigap__confirm:hover {
+        background: #b91c1c;
+    }
+
+    .swal-sigap__confirm:active,
+    .swal-sigap__cancel:active {
+        transform: scale(0.97);
+    }
+
+    .swal-sigap__cancel {
         background: transparent;
         border: 1px solid var(--color-neutral-200, #e5e7eb);
         color: var(--color-neutral-700, #404040);
     }
 
-    .dark .swal2-cancel {
+    .swal-sigap__cancel:hover {
+        background: var(--color-neutral-100, #f5f5f5);
+    }
+
+    .dark .swal-sigap__cancel {
         color: var(--color-neutral-300, #d4d4d4);
         border-color: var(--color-neutral-700, #404040);
     }
 
-    .swal2-actions {
-        margin-top: 1.5rem;
+    .dark .swal-sigap__cancel:hover {
+        background: var(--color-zinc-800, #262626);
+    }
+}
+
+/* Animasi popup (dipakai lewat showClass/hideClass SweetAlert2) */
+@keyframes swal-sigap-in {
+    from {
+        opacity: 0;
+        transform: scale(0.92) translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+@keyframes swal-sigap-out {
+    from {
+        opacity: 1;
+        transform: scale(1);
+    }
+    to {
+        opacity: 0;
+        transform: scale(0.95);
+    }
+}
+
+.swal-sigap-in {
+    animation: swal-sigap-in 0.25s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.swal-sigap-out {
+    animation: swal-sigap-out 0.2s ease-in both;
+}
+
+/* Hormati preferensi pengguna yang menonaktifkan animasi */
+@media (prefers-reduced-motion: reduce) {
+    .swal-sigap-in,
+    .swal-sigap-out {
+        animation: none;
     }
 }

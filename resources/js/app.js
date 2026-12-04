@@ -47,49 +47,25 @@ document.addEventListener('click', function (e) {
     Swal.fire({
         title: 'Konfirmasi',
         text: message,
-        customClass: {
-            confirmButton: 'swal2-confirm',
-            cancelButton: 'swal2-cancel'
-        },
-        confirmButtonColor: 'var(--color-danger, #dc3545)',
+        showCancelButton: true,
         confirmButtonText: 'Ya, Hapus',
         cancelButtonText: 'Batal',
-        showCancelButton: true,
-        customStyles: {
-            popup: {
-                borderRadius: '0.75rem',
-                fontFamily: "'Instrument Sans', ui-sans-serif, system-ui, sans-serif",
-                width: '24rem',
-            },
-            title: {
-                fontSize: '1.125rem',
-                fontWeight: 600,
-                color: 'var(--color-zinc-900, #171717)',
-            },
-            text: {
-                fontSize: '0.875rem',
-                color: 'var(--color-neutral-600, #525252)',
-                margin: '0.5rem 0 0',
-                lineHeight: 1.5,
-            },
-            confirmButton: {
-                background: 'var(--color-danger, #dc3545)',
-                color: '#fff',
-                border: 'none',
-                borderRadius: '0.5rem',
-                fontWeight: 500,
-                fontSize: '0.875rem',
-                padding: '0.5rem 1rem',
-            },
-            cancelButton: {
-                background: 'transparent',
-                color: 'var(--color-neutral-700, #404040)',
-                border: '1px solid var(--color-neutral-200, #e5e7eb)',
-                borderRadius: '0.5rem',
-                fontWeight: 500,
-                fontSize: '0.875rem',
-                padding: '0.5rem 1rem',
-            },
+        // SweetAlert2 memusatkan popup lewat .swal2-container (fixed + flex).
+        // Jangan override position popup; cukup atur tampilannya.
+        customClass: {
+            popup: 'swal-sigap',
+            title: 'swal-sigap__title',
+            htmlContainer: 'swal-sigap__text',
+            confirmButton: 'swal-sigap__confirm',
+            cancelButton: 'swal-sigap__cancel',
+            actions: 'swal-sigap__actions',
+        },
+        // Animasi masuk: scale + fade halus, konsisten dengan tema.
+        showClass: {
+            popup: 'swal-sigap-in 0.25s cubic-bezier(0.34, 1.56, 0.64, 1)',
+        },
+        hideClass: {
+            popup: 'swal-sigap-out 0.2s ease-in',
         },
     }).then((result) => {
         if (result.isConfirmed) {

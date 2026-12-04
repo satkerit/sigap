@@ -77,3 +77,97 @@ textarea:focus[data-flux-control],
 select:focus[data-flux-control] {
     @apply outline-hidden ring-2 ring-accent ring-offset-2 ring-offset-accent-foreground;
 }
+
+/* ------------------------------------------------------------------
+   SweetAlert2 design
+   Dialog konfirmasi disesuaikan dengan identitas tema Flux
+   (zinc palette, radius, dukungan dark mode).
+------------------------------------------------------------------- */
+@layer components {
+
+    .swal2-popup {
+        border-radius: 0.75rem;
+        border: 1px solid var(--color-neutral-200, #e5e7eb);
+        background: #fff;
+        box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+        padding: 1.5rem;
+        font-family: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
+        width: 24rem;
+    }
+
+    .dark .swal2-popup {
+        background: var(--color-zinc-900, #171717);
+        border-color: var(--color-zinc-700, #404040);
+    }
+
+    .swal2-title {
+        color: var(--color-zinc-900, #171717);
+        font-weight: 600;
+        margin: 0 0 0.5rem;
+        font-size: 1.125rem;
+    }
+
+    .dark .swal2-title {
+        color: var(--color-white, #fff);
+    }
+
+    .swal2-text {
+        color: var(--color-neutral-600, #525252);
+        font-size: 0.875rem;
+        margin: 0;
+        line-height: 1.5;
+    }
+
+    .dark .swal2-text {
+        color: var(--color-neutral-400, #a3a3a3);
+    }
+
+    .swal2-timer-line,
+    .swal2-timer-bar {
+        display: none;
+    }
+
+    .swal2-styled-error {
+        border: none;
+        background: transparent;
+        box-shadow: none;
+        padding: 0;
+    }
+
+    .swal2-styled-warning {
+        border: none;
+        background: transparent;
+        box-shadow: none;
+        padding: 0;
+    }
+
+    .swal2-confirm,
+    .swal2-cancel {
+        border-radius: 0.5rem;
+        font-weight: 500;
+        font-size: 0.875rem;
+        padding: 0.5rem 1rem;
+        box-shadow: none;
+    }
+
+    .swal2-confirm {
+        background: var(--color-danger, #dc3545);
+        border: none;
+        color: #fff;
+    }
+
+    .swal2-cancel {
+        background: transparent;
+        border: 1px solid var(--color-neutral-200, #e5e7eb);
+        color: var(--color-neutral-700, #404040);
+    }
+
+    .dark .swal2-cancel {
+        color: var(--color-neutral-300, #d4d4d4);
+        border-color: var(--color-neutral-700, #404040);
+    }
+
+    .swal2-actions {
+        margin-top: 1.5rem;
+    }
+}

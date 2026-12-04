@@ -10,7 +10,7 @@
 
 {{-- SweetAlert2 dimuat dari CDN hanya saat halaman menampilkan konfirmasi. --}}
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
-<script data-swal2-src src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.js" defer></script>
+<script data-swal2-src src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.js"></script>
 
 {{-- ApexCharts dimuat dari CDN hanya saat halaman menampilkan grafik. --}}
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />

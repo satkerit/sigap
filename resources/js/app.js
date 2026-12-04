@@ -5,31 +5,15 @@ window.axios.defaults.headers.common['X-Requested-With'] = 'XMLHttpRequest';
 
 /*
 |--------------------------------------------------------------------------
-| SweetAlert2 (CDN, externalized)
+| SweetAlert2 confirmation (CDN, externalized)
 |--------------------------------------------------------------------------
 | Dialog konfirmasi yang menarik untuk aksi destroy/cancel. Menangani
-| `data-confirm` pada elemen. Library dimuat dari jsdelivr CDN, bukan
-| dibundel di dalam app.js (mirip ApexCharts) agar ukuran bundle tetap kecil.
-*/
-window.addEventListener('load', () => {
-    if (document.querySelector('script[data-swal2-src]')) {
-        return;
-    }
-
-    const swalScript = document.createElement('script');
-    swalScript.src = 'https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.js';
-    swalScript.setAttribute('data-swal2-src', '');
-    swalScript.async = true;
-    document.head.appendChild(swalScript);
-});
-
-/*
-|--------------------------------------------------------------------------
-| Handler konfirmasi data-confirm
-|--------------------------------------------------------------------------
-| Mendeteksi klik elemen dengan atribut data-confirm dan menampilkan
-| SweetAlert2 sebelum aksi dieksekusi. Listener ini dijalankan di
-| fase capture agar menangkap elemen sebelum listener Livewire.
+| `data-confirm` pada elemen. Library dimuat dari jsdelivr CDN lewat
+| <head> (head.blade.php), bukan dibundel di app.js.
+|
+| Listener capture didaftarkan segera agar menangkap klik sebelum
+| Livewire/Alpine. SweetAlert2 digunakan bila sudah siap; jika belum,
+| fallback ke confirm() bawaan browser.
 */
 document.addEventListener('click', function (e) {
     const target = e.target.closest('[data-confirm]');
@@ -63,11 +47,50 @@ document.addEventListener('click', function (e) {
     Swal.fire({
         title: 'Konfirmasi',
         text: message,
-        icon: 'warning',
-        confirmButtonColor: '#dc3545',
+        customClass: {
+            confirmButton: 'swal2-confirm',
+            cancelButton: 'swal2-cancel'
+        },
+        confirmButtonColor: 'var(--color-danger, #dc3545)',
         confirmButtonText: 'Ya, Hapus',
         cancelButtonText: 'Batal',
         showCancelButton: true,
+        customStyles: {
+            popup: {
+                borderRadius: '0.75rem',
+                fontFamily: "'Instrument Sans', ui-sans-serif, system-ui, sans-serif",
+                width: '24rem',
+            },
+            title: {
+                fontSize: '1.125rem',
+                fontWeight: 600,
+                color: 'var(--color-zinc-900, #171717)',
+            },
+            text: {
+                fontSize: '0.875rem',
+                color: 'var(--color-neutral-600, #525252)',
+                margin: '0.5rem 0 0',
+                lineHeight: 1.5,
+            },
+            confirmButton: {
+                background: 'var(--color-danger, #dc3545)',
+                color: '#fff',
+                border: 'none',
+                borderRadius: '0.5rem',
+                fontWeight: 500,
+                fontSize: '0.875rem',
+                padding: '0.5rem 1rem',
+            },
+            cancelButton: {
+                background: 'transparent',
+                color: 'var(--color-neutral-700, #404040)',
+                border: '1px solid var(--color-neutral-200, #e5e7eb)',
+                borderRadius: '0.5rem',
+                fontWeight: 500,
+                fontSize: '0.875rem',
+                padding: '0.5rem 1rem',
+            },
+        },
     }).then((result) => {
         if (result.isConfirmed) {
             runAction();
